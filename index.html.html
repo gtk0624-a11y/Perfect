@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>젠가 도덕 미션 보드</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;900&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR','맑은 고딕',sans-serif;background:#f0f2f8;min-height:100vh;padding:16px}
+.wrap{max-width:760px;margin:0 auto}
+
+/* ── 상단 ── */
+.top{background:linear-gradient(135deg,#1F3864 0%,#2d5299 100%);border-radius:20px;padding:20px 22px;margin-bottom:14px;position:relative;box-shadow:0 6px 24px rgba(31,56,100,.3)}
+.top h1{color:#F4B942;font-size:22px;font-weight:900;margin-bottom:4px;letter-spacing:-.3px}
+.top p{color:#DAEEF3;font-size:13px}
+.top-btns{position:absolute;top:14px;right:14px;display:flex;gap:8px}
+.top-btn{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.28);color:#fff;padding:6px 11px;border-radius:10px;font-size:11px;cursor:pointer;font-family:inherit;transition:all .15s;white-space:nowrap}
+.top-btn:hover{background:rgba(255,255,255,.25)}
+.top-btn.yellow{background:#F4B942;color:#1F3864;border-color:#F4B942;font-weight:700}
+.top-btn.yellow:hover{background:#f5c542}
+
+/* ── 랜덤 뽑기 배너 ── */
+.random-banner{background:#fff;border-radius:14px;padding:13px 18px;margin-bottom:14px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 8px rgba(0,0,0,.07);border:2px solid #e8eaf0}
+.random-banner .rb-label{font-size:13px;color:#888;flex:1}
+.random-banner .rb-result{font-size:15px;font-weight:700;color:#1F3864;flex:2;text-align:center}
+.random-btn{padding:10px 18px;background:#1F3864;border:none;border-radius:10px;color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s;white-space:nowrap}
+.random-btn:hover{background:#16305a;transform:scale(1.03)}
+.random-btn:active{transform:scale(.97)}
+.random-btn.spinning{animation:spinPulse .6s ease}
+@keyframes spinPulse{0%{transform:scale(1)}50%{transform:scale(1.12)}100%{transform:scale(1)}}
+
+/* ── 팀 점수판 ── */
+.team-section{background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.team-section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.team-section-head h3{font-size:14px;font-weight:700;color:#1F3864}
+.team-add-btn{padding:5px 12px;background:#1F3864;border:none;border-radius:8px;color:#fff;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit}
+.team-add-btn:hover{background:#16305a}
+.teams-row{display:flex;gap:10px;flex-wrap:wrap}
+.team-card{background:#f8f9fa;border:2px solid #dee2e6;border-radius:12px;padding:10px 14px;min-width:100px;text-align:center;position:relative;cursor:pointer;transition:all .15s;flex:1}
+.team-card:hover{border-color:#1F3864}
+.team-card.active-team{border-color:#F4B942;background:#fffbf0;box-shadow:0 2px 8px rgba(244,185,66,.3)}
+.team-card .t-name{font-size:12px;color:#666;margin-bottom:4px;font-weight:600}
+.team-card .t-score{font-size:26px;font-weight:900;color:#1F3864}
+.team-card .t-btns{display:flex;gap:4px;margin-top:8px;justify-content:center}
+.team-card .t-btn{width:26px;height:26px;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:700;font-family:inherit;display:flex;align-items:center;justify-content:center}
+.team-card .t-plus{background:#E8F5E9;color:#2E7D32}
+.team-card .t-plus:hover{background:#c8e6c9}
+.team-card .t-minus{background:#FFEBEE;color:#C62828}
+.team-card .t-minus:hover{background:#ffcdd2}
+.team-card .t-del{position:absolute;top:4px;right:4px;width:18px;height:18px;background:#f0f0f0;border:none;border-radius:50%;cursor:pointer;font-size:10px;color:#999;display:flex;align-items:center;justify-content:center;line-height:1}
+.team-card .t-del:hover{background:#ffcdd2;color:#c62828}
+.team-card.active-team .t-name::after{content:' 🎯';font-size:10px}
+.no-teams{color:#aaa;font-size:13px;text-align:center;padding:8px 0}
+
+/* ── 점수 현황 ── */
+.score-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.score-box{background:#fff;border-radius:12px;padding:12px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.07)}
+.score-box .label{font-size:12px;color:#888;margin-bottom:4px}
+.score-box .val{font-size:26px;font-weight:900;color:#1F3864}
+
+/* ── 타이머 ── */
+.timer-bar{background:#fff;border-radius:14px;padding:14px 18px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.07);display:flex;align-items:center;gap:14px}
+.timer-display{font-size:32px;font-weight:900;color:#1F3864;font-variant-numeric:tabular-nums;min-width:90px;text-align:center;letter-spacing:1px}
+.timer-display.warn{color:#E65100;animation:timerWarn 1s infinite}
+.timer-display.danger{color:#C62828;animation:timerDanger .5s infinite}
+@keyframes timerWarn{0%,100%{opacity:1}50%{opacity:.6}}
+@keyframes timerDanger{0%,100%{opacity:1}50%{opacity:.3}}
+.timer-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.timer-preset-btns{display:flex;gap:6px;flex-wrap:wrap}
+.preset-btn{padding:5px 12px;border:2px solid #dee2e6;border-radius:8px;background:#fff;cursor:pointer;font-size:12px;font-weight:700;color:#555;font-family:inherit;transition:all .15s}
+.preset-btn:hover{border-color:#1F3864;color:#1F3864}
+.preset-btn.sel{border-color:#1F3864;background:#1F3864;color:#fff}
+.timer-action-btns{display:flex;gap:6px}
+.t-action{padding:8px 14px;border:none;border-radius:10px;cursor:pointer;font-size:13px;font-weight:700;font-family:inherit;transition:all .15s}
+.t-start{background:#2E7D32;color:#fff}
+.t-start:hover{background:#1b5e20}
+.t-stop{background:#C62828;color:#fff}
+.t-stop:hover{background:#9b1c1c}
+.t-reset{background:#f0f0f0;color:#555}
+.t-reset:hover{background:#e0e0e0}
+.timer-progress-wrap{flex:1;background:#f0f2f8;border-radius:99px;height:8px;overflow:hidden;min-width:80px}
+.timer-progress-bar{height:100%;background:#1F3864;border-radius:99px;transition:width .5s linear,background .3s}
+
+/* ── 그리드 ── */
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}
+.btn{border:2px solid #dee2e6;border-radius:12px;padding:12px 4px;text-align:center;cursor:pointer;background:#fff;transition:all .15s;box-shadow:0 2px 4px rgba(0,0,0,.06);position:relative}
+.btn:hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(0,0,0,.12)}
+.btn:active{transform:scale(.97)}
+.btn .n{font-size:22px;font-weight:700;color:#1F3864;display:block}
+.btn .v{font-size:10px;color:#666;display:block;margin-top:3px}
+.btn.done{background:#E8F5E9;border-color:#2E7D32}
+.btn.done .n{color:#2E7D32}
+.btn.done .v{color:#388E3C;font-weight:600}
+.btn.highlight{animation:highlightPop .5s ease}
+@keyframes highlightPop{0%{transform:scale(1)}30%{transform:scale(1.2)}60%{transform:scale(.95)}100%{transform:scale(1)}}
+
+/* ── 하단 버튼 ── */
+.bottom-btns{display:flex;gap:10px;margin-bottom:16px}
+.reset-btn{flex:1;padding:12px;background:#fff;border:2px solid #dee2e6;border-radius:12px;font-size:13px;color:#666;cursor:pointer;font-family:inherit}
+.reset-btn:hover{background:#f8f9fa}
+.download-btn{flex:1;padding:12px;background:#1F3864;border:none;border-radius:12px;font-size:13px;color:#fff;cursor:pointer;font-family:inherit;font-weight:700}
+.download-btn:hover{background:#16305a}
+
+/* ── 게임 모달 ── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;align-items:center;justify-content:center;padding:16px}
+.modal-bg.show{display:flex}
+.modal{background:#fff;border-radius:20px;width:100%;max-width:460px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.2);animation:modalIn .25s ease}
+@keyframes modalIn{from{opacity:0;transform:scale(.92) translateY(12px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-head{padding:20px 22px 16px}
+.modal-num{font-size:12px;color:#999;margin-bottom:6px;font-weight:600}
+.modal-value{font-size:22px;font-weight:700;color:#1F3864;margin-bottom:6px}
+.modal-body{padding:0 22px 22px}
+.mission-box{background:#f8f9fa;border-radius:12px;padding:16px;font-size:15px;color:#333;line-height:1.8;margin-bottom:16px;border-left:4px solid #1F3864}
+.mission-tag{display:inline-block;font-size:12px;padding:4px 12px;border-radius:20px;margin-bottom:12px;font-weight:700}
+.btn-row{display:flex;gap:10px}
+.btn-close{flex:1;padding:12px;border:2px solid #dee2e6;border-radius:10px;background:#fff;cursor:pointer;font-size:14px;color:#666;font-family:inherit;font-weight:600}
+.btn-close:hover{background:#f0f0f0}
+.btn-complete{flex:2;padding:12px;border:none;border-radius:10px;background:#1F3864;color:#fff;cursor:pointer;font-size:15px;font-weight:700;font-family:inherit}
+.btn-complete:hover{background:#16305a}
+.btn-uncomplete{flex:2;padding:12px;border:none;border-radius:10px;background:#C62828;color:#fff;cursor:pointer;font-size:15px;font-weight:700;font-family:inherit}
+.done-banner{background:#E8F5E9;border-radius:8px;padding:8px 12px;font-size:13px;color:#2E7D32;font-weight:700;text-align:center;margin-bottom:14px}
+
+/* ── 편집 모달 ── */
+.edit-modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;align-items:center;justify-content:center;padding:16px}
+.edit-modal-bg.show{display:flex}
+.edit-modal{background:#fff;border-radius:20px;width:100%;max-width:540px;max-height:92vh;overflow-y:auto;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.edit-modal-head{background:linear-gradient(135deg,#1F3864,#2d5299);padding:18px 22px;position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between}
+.edit-modal-head div h2{color:#F4B942;font-size:17px;font-weight:700;margin-bottom:2px}
+.edit-modal-head div p{color:#DAEEF3;font-size:12px}
+.edit-modal-close{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.edit-modal-close:hover{background:rgba(255,255,255,.3)}
+.edit-modal-body{padding:20px 22px}
+.edit-section{margin-bottom:20px}
+.edit-section label{display:block;font-size:13px;font-weight:700;color:#333;margin-bottom:6px}
+.edit-section input,.edit-section textarea,.edit-section select{width:100%;border:1.5px solid #dee2e6;border-radius:10px;padding:10px 12px;font-size:14px;font-family:inherit;color:#333;outline:none;transition:border-color .15s}
+.edit-section input:focus,.edit-section textarea:focus,.edit-section select:focus{border-color:#1F3864}
+.edit-section textarea{resize:vertical;min-height:76px;line-height:1.6}
+.edit-section .sublabel{font-size:11px;color:#999;margin-bottom:4px}
+.edit-section .row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mission-list{display:flex;flex-direction:column;gap:10px}
+.mission-item{border:1.5px solid #dee2e6;border-radius:12px;overflow:hidden}
+.mission-item-head{padding:8px 12px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+.mission-item-body{padding:8px 12px 12px;display:flex;flex-direction:column;gap:6px}
+.mission-item-body .color-row{display:flex;gap:8px;align-items:center}
+.mission-item-body .color-row label{font-size:11px;color:#777;white-space:nowrap}
+.mission-item-body input[type=color]{width:36px;height:30px;border:1.5px solid #dee2e6;border-radius:6px;cursor:pointer;padding:2px}
+.mission-del-btn{margin-left:auto;width:24px;height:24px;background:#FFEBEE;border:none;border-radius:6px;color:#C62828;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mission-del-btn:hover{background:#ffcdd2}
+.add-mission-btn{width:100%;padding:11px;background:#f8f9fa;border:2px dashed #dee2e6;border-radius:12px;color:#888;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s;margin-bottom:4px}
+.add-mission-btn:hover{border-color:#1F3864;color:#1F3864;background:#f0f4ff}
+.edit-save-btn{width:100%;padding:14px;background:#1F3864;border:none;border-radius:12px;color:#fff;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:4px}
+.edit-save-btn:hover{background:#16305a}
+.edit-cancel-btn{width:100%;padding:12px;background:#fff;border:2px solid #dee2e6;border-radius:12px;color:#666;font-size:14px;cursor:pointer;font-family:inherit;margin-top:8px}
+.edit-cancel-btn:hover{background:#f8f9fa}
+.edit-divider{border:none;border-top:1.5px solid #f0f2f8;margin:18px 0}
+
+/* ── 팀 이름 입력 모달 ── */
+.mini-modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:300;align-items:center;justify-content:center;padding:16px}
+.mini-modal-bg.show{display:flex}
+.mini-modal{background:#fff;border-radius:16px;padding:24px;width:100%;max-width:320px;box-shadow:0 10px 40px rgba(0,0,0,.2)}
+.mini-modal h3{font-size:16px;font-weight:700;color:#1F3864;margin-bottom:14px}
+.mini-modal input{width:100%;border:1.5px solid #dee2e6;border-radius:10px;padding:10px 12px;font-size:14px;font-family:inherit;outline:none;margin-bottom:14px}
+.mini-modal input:focus{border-color:#1F3864}
+.mini-modal .mm-btns{display:flex;gap:8px}
+.mini-modal .mm-ok{flex:1;padding:11px;background:#1F3864;border:none;border-radius:10px;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.mini-modal .mm-cancel{flex:1;padding:11px;background:#f0f0f0;border:none;border-radius:10px;color:#666;font-size:14px;cursor:pointer;font-family:inherit}
+
+/* ── 타이머 종료 오버레이 ── */
+.timer-end-overlay{display:none;position:fixed;inset:0;background:rgba(198,40,40,.88);z-index:500;align-items:center;justify-content:center;flex-direction:column;gap:16px}
+.timer-end-overlay.show{display:flex}
+.timer-end-overlay .end-emoji{font-size:80px;animation:bounce .6s infinite alternate}
+@keyframes bounce{from{transform:scale(1)}to{transform:scale(1.15)}}
+.timer-end-overlay .end-text{font-size:28px;font-weight:900;color:#fff}
+.timer-end-overlay .end-close{padding:12px 28px;background:#fff;border:none;border-radius:12px;color:#C62828;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+
+@media(max-width:480px){
+  .grid{grid-template-columns:repeat(4,1fr)}
+  .btn .n{font-size:18px}
+  .top h1{font-size:17px}
+  .top-btns{position:static;margin-top:10px;justify-content:flex-end}
+  .top{padding-bottom:14px}
+  .score-row{grid-template-columns:1fr 1fr 1fr}
+  .timer-bar{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 상단 -->
+  <div class="top">
+    <h1 id="main-title">🎯 젠가 도덕 미션 보드</h1>
+    <p id="main-desc">뽑은 블록 번호를 누르고 → 미션 수행 → 완료 체크!</p>
+    <div class="top-btns">
+      <button class="top-btn" onclick="randomPick()" title="랜덤 뽑기">🎲 랜덤</button>
+      <button class="top-btn yellow" onclick="openEditModal()">✏️ 교사 편집</button>
+    </div>
+  </div>
+
+  <!-- 랜덤 뽑기 배너 -->
+  <div class="random-banner">
+    <span class="rb-label">🎲 랜덤 블록 뽑기</span>
+    <span class="rb-result" id="random-result">버튼을 눌러 블록을 뽑으세요!</span>
+    <button class="random-btn" id="random-main-btn" onclick="randomPick()">🎲 뽑기!</button>
+  </div>
+
+  <!-- 팀 점수판 -->
+  <div class="team-section">
+    <div class="team-section-head">
+      <h3>🏆 팀 점수판</h3>
+      <button class="team-add-btn" onclick="openAddTeam()">+ 팀 추가</button>
+    </div>
+    <div class="teams-row" id="teams-row">
+      <div class="no-teams" id="no-teams-msg">팀을 추가하면 점수를 관리할 수 있어요!</div>
+    </div>
+  </div>
+
+  <!-- 미션 현황 -->
+  <div class="score-row">
+    <div class="score-box"><div class="label">전체 미션</div><div class="val" id="total-cnt">0</div></div>
+    <div class="score-box"><div class="label">✅ 완료</div><div class="val" id="cnt-done">0</div></div>
+    <div class="score-box"><div class="label">🎮 남은 미션</div><div class="val" id="cnt-left">0</div></div>
+  </div>
+
+  <!-- 타이머 -->
+  <div class="timer-bar">
+    <div class="timer-display" id="timer-display">01:00</div>
+    <div style="flex:1">
+      <div class="timer-preset-btns" style="margin-bottom:8px">
+        <button class="preset-btn sel" onclick="selectPreset(60,this)">1분</button>
+        <button class="preset-btn" onclick="selectPreset(90,this)">1분30초</button>
+        <button class="preset-btn" onclick="selectPreset(120,this)">2분</button>
+        <button class="preset-btn" onclick="selectPreset(180,this)">3분</button>
+        <button class="preset-btn" onclick="selectPreset(300,this)">5분</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div class="timer-progress-wrap">
+          <div class="timer-progress-bar" id="timer-progress" style="width:100%"></div>
+        </div>
+        <div class="timer-action-btns">
+          <button class="t-action t-start" id="timer-start-btn" onclick="startTimer()">▶ 시작</button>
+          <button class="t-action t-stop" id="timer-stop-btn" onclick="stopTimer()" style="display:none">⏸ 정지</button>
+          <button class="t-action t-reset" onclick="resetTimer()">↺</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 그리드 -->
+  <div class="grid" id="grid"></div>
+
+  <!-- 하단 버튼 -->
+  <div class="bottom-btns">
+    <button class="reset-btn" onclick="resetAll()">🔄 전체 초기화</button>
+    <button class="download-btn" onclick="downloadHTML()">💾 편집본 다운로드</button>
+  </div>
+</div>
+
+<!-- ════════ 게임 모달 ════════ -->
+<div class="modal-bg" id="modal" onclick="handleBgClick(event)">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-num" id="m-num"></div>
+      <div class="modal-value" id="m-value"></div>
+    </div>
+    <div class="modal-body">
+      <div id="m-done-banner"></div>
+      <div class="mission-box">
+        <div class="mission-tag" id="m-tag"></div>
+        <div id="m-mission"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-close" onclick="closeModal()">닫기</button>
+        <button id="btn-action" onclick="toggleDone()"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ 편집 모달 ════════ -->
+<div class="edit-modal-bg" id="edit-modal" onclick="handleEditBgClick(event)">
+  <div class="edit-modal">
+    <div class="edit-modal-head">
+      <div>
+        <h2>✏️ 교사 편집 모드</h2>
+        <p>제목·설명·미션·색상·추가/삭제 모두 수정하세요</p>
+      </div>
+      <button class="edit-modal-close" onclick="closeEditModal()">✕</button>
+    </div>
+    <div class="edit-modal-body">
+      <div class="edit-section">
+        <label>보드 제목</label>
+        <input type="text" id="edit-title" placeholder="제목을 입력하세요">
+      </div>
+      <div class="edit-section">
+        <label>보드 설명</label>
+        <input type="text" id="edit-desc" placeholder="설명을 입력하세요">
+      </div>
+      <hr class="edit-divider">
+      <div class="edit-section">
+        <label>미션 카드 편집</label>
+        <div class="mission-list" id="edit-mission-list"></div>
+      </div>
+      <button class="add-mission-btn" onclick="addMissionInEdit()">＋ 미션 추가</button>
+      <hr class="edit-divider">
+      <button class="edit-save-btn" onclick="saveEdit()">✅ 저장하기</button>
+      <button class="edit-cancel-btn" onclick="closeEditModal()">취소</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ 팀 추가 모달 ════════ -->
+<div class="mini-modal-bg" id="team-modal" onclick="if(event.target.id==='team-modal')closeAddTeam()">
+  <div class="mini-modal">
+    <h3>🏆 팀 이름 입력</h3>
+    <input type="text" id="team-name-input" placeholder="예) 1모둠, 파란팀 …" maxlength="12"
+      onkeydown="if(event.key==='Enter')confirmAddTeam()">
+    <div class="mm-btns">
+      <button class="mm-cancel" onclick="closeAddTeam()">취소</button>
+      <button class="mm-ok" onclick="confirmAddTeam()">추가</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ 타이머 종료 오버레이 ════════ -->
+<div class="timer-end-overlay" id="timer-end" onclick="closeTimerEnd()">
+  <div class="end-emoji">⏰</div>
+  <div class="end-text">시간 종료!</div>
+  <button class="end-close" onclick="closeTimerEnd()">확인</button>
+</div>
+
+<script>
+// ════════════════════════════════
+//  기본 미션 데이터
+// ════════════════════════════════
+let missions = [
+  {num:1,  value:"감사",        color:"#5C2D91", bg:"#EDE7F6", mission:"오늘 나에게 도움을 준 사람 3명을 떠올리고, 그 중 1명에게 감사의 말을 직접 전해 보세요!"},
+  {num:2,  value:"성실",        color:"#00695C", bg:"#E0F2F1", mission:"내가 요즘 미루고 있는 일 1가지를 적고, 오늘 안에 시작하겠다는 다짐 문장을 써 보세요!"},
+  {num:3,  value:"배려",        color:"#AD1457", bg:"#FCE4EC", mission:"옆에 앉은 친구의 장점 2가지를 찾아서 지금 바로 직접 말해 주세요!"},
+  {num:4,  value:"용기",        color:"#E65100", bg:"#FFF3E0", mission:"평소 하고 싶었지만 두려워서 못 했던 일 1가지를 적고 오늘부터 시작할 첫 번째 행동 계획을 세워 보세요!"},
+  {num:5,  value:"정직",        color:"#1565C0", bg:"#E3F2FD", mission:"최근 솔직하지 못했던 순간을 떠올리고, 앞으로 어떻게 할지 한 문장으로 써 보세요."},
+  {num:6,  value:"공감",        color:"#6A1B9A", bg:"#F3E5F5", mission:"요즘 힘들어 보이는 친구나 가족을 떠올리고, 그 사람의 입장에서 느낄 감정 3가지를 써 보세요."},
+  {num:7,  value:"책임",        color:"#2E7D32", bg:"#E8F5E9", mission:"내가 속한 모둠·반·가족에서 내 역할을 적고, 더 잘할 수 있는 방법 1가지를 써 보세요."},
+  {num:8,  value:"절제",        color:"#4527A0", bg:"#EDE7F6", mission:"내가 줄이고 싶은 습관 1가지와 대신 할 수 있는 건강한 행동을 써 보세요."},
+  {num:9,  value:"존중",        color:"#00838F", bg:"#E0F7FA", mission:"나와 다른 의견을 가진 사람을 존중했던 경험을 모둠원에게 30초 동안 말해 보세요!"},
+  {num:10, value:"협동",        color:"#558B2F", bg:"#F1F8E9", mission:"모둠원 모두가 한 마디씩 돌아가며 '우리 모둠의 강점'을 말해 보세요!"},
+  {num:11, value:"나눔",        color:"#C62828", bg:"#FFEBEE", mission:"내가 가진 것 중 다른 사람과 나눌 수 있는 것 3가지를 적어 보세요. (물건·재능·시간)"},
+  {num:12, value:"도전",        color:"#F57F17", bg:"#FFFDE7", mission:"올해 꼭 이루고 싶은 목표 1가지와 오늘부터 시작할 첫 번째 행동 계획을 써 보세요!"},
+  {num:13, value:"생명 존중",   color:"#37474F", bg:"#ECEFF1", mission:"내 삶에서 가장 소중한 것 3가지를 순위 매기고 그 이유를 모둠원에게 말해 보세요."},
+  {num:14, value:"자기 성찰",   color:"#4A148C", bg:"#F3E5F5", mission:"10년 후 나에게 보내는 편지를 3문장으로 써 보세요. (미래의 나에게 전하고 싶은 말)"},
+  {num:15, value:"의미있는 삶", color:"#BF360C", bg:"#FBE9E7", mission:"내가 생각하는 '잘 살았다'는 느낌을 주는 하루를 구체적으로 묘사해 보세요."},
+  {num:16, value:"공정",        color:"#1A237E", bg:"#E8EAF6", mission:"최근 불공평하다고 느낀 상황을 적고, 공정하게 해결하는 방법을 써 보세요."},
+  {num:17, value:"끈기",        color:"#004D40", bg:"#E0F2F1", mission:"포기하고 싶었지만 끝까지 해낸 경험을 모둠원 앞에서 30초 발표해 보세요!"},
+  {num:18, value:"소통",        color:"#880E4F", bg:"#FCE4EC", mission:"모둠원 중 평소 대화가 적었던 친구와 공통점 3가지를 찾아 발표해 보세요!"},
+  {num:19, value:"행복",        color:"#E65100", bg:"#FFF8E1", mission:"나만의 행복 공식을 한 문장으로 만들어 보세요! (나의 행복 = ___ + ___)"},
+  {num:20, value:"실천 의지",   color:"#1F3864", bg:"#E3F2FD", mission:"오늘 수업이 끝나고 집에 가서 실천할 도덕적 행동 1가지를 구체적으로 약속해 보세요!"},
+];
+
+let title = "🎯 젠가 도덕 미션 보드";
+let desc  = "뽑은 블록 번호를 누르고 → 미션 수행 → 완료 체크!";
+const done = new Set();
+let current = null;
+
+// ── 팀 데이터 ──
+let teams = [];
+let activeTeamIdx = null;
+
+// ── 타이머 ──
+let timerTotal = 60;
+let timerLeft  = 60;
+let timerRunning = false;
+let timerInterval = null;
+
+// ════════════════════════════════
+//  그리드 렌더
+// ════════════════════════════════
+function renderGrid(){
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  missions.forEach(m => {
+    const btn = document.createElement('button');
+    btn.className = 'btn' + (done.has(m.num) ? ' done' : '');
+    btn.id = 'grid-btn-' + m.num;
+    btn.innerHTML = `<span class="n">${m.num}</span><span class="v">${done.has(m.num)?'✅ ':''}${m.value}</span>`;
+    btn.onclick = () => openModal(m.num);
+    grid.appendChild(btn);
+  });
+  document.getElementById('total-cnt').textContent = missions.length;
+}
+function updateScore(){
+  document.getElementById('cnt-done').textContent = done.size;
+  document.getElementById('cnt-left').textContent = missions.length - done.size;
+}
+
+// ════════════════════════════════
+//  게임 모달
+// ════════════════════════════════
+function openModal(num){
+  current = num;
+  const m = missions.find(x=>x.num===num);
+  const isDone = done.has(num);
+  document.getElementById('m-num').textContent = `🎲 ${num}번 블록`;
+  document.getElementById('m-value').textContent = m.value;
+  document.getElementById('m-tag').textContent = `# ${m.value}`;
+  document.getElementById('m-tag').style.background = m.bg;
+  document.getElementById('m-tag').style.color = m.color;
+  document.getElementById('m-mission').textContent = m.mission;
+  document.getElementById('m-done-banner').innerHTML = isDone ? '<div class="done-banner">✅ 미션 완료!</div>' : '';
+  const ab = document.getElementById('btn-action');
+  ab.textContent = isDone ? '↩ 완료 취소' : '✅ 미션 완료!';
+  ab.className = isDone ? 'btn-uncomplete' : 'btn-complete';
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal(){
+  document.getElementById('modal').classList.remove('show');
+  current = null;
+}
+function toggleDone(){
+  if(done.has(current)) done.delete(current);
+  else done.add(current);
+  updateScore();
+  renderGrid();
+  openModal(current);
+}
+function handleBgClick(e){ if(e.target.id==='modal') closeModal(); }
+
+// ════════════════════════════════
+//  랜덤 블록 뽑기
+// ════════════════════════════════
+function randomPick(){
+  const remaining = missions.filter(m => !done.has(m.num));
+  const btn = document.getElementById('random-main-btn');
+  if(remaining.length === 0){
+    document.getElementById('random-result').textContent = '🎉 모든 미션 완료!';
+    return;
+  }
+  btn.classList.add('spinning');
+  setTimeout(()=>btn.classList.remove('spinning'), 600);
+
+  // 짧은 슬롯머신 효과
+  let count = 0;
+  const interval = setInterval(()=>{
+    const rnd = remaining[Math.floor(Math.random()*remaining.length)];
+    document.getElementById('random-result').textContent = `🎲 ${rnd.num}번 — ${rnd.value}`;
+    count++;
+    if(count >= 10){
+      clearInterval(interval);
+      const picked = remaining[Math.floor(Math.random()*remaining.length)];
+      document.getElementById('random-result').textContent = `🎯 ${picked.num}번 — ${picked.value} 뽑혔어요!`;
+      // 그리드 하이라이트
+      const el = document.getElementById('grid-btn-'+picked.num);
+      if(el){ el.classList.add('highlight'); setTimeout(()=>el.classList.remove('highlight'),600); }
+      // 자동 모달 오픈
+      setTimeout(()=>openModal(picked.num), 300);
+    }
+  }, 60);
+}
+
+// ════════════════════════════════
+//  팀 점수판
+// ════════════════════════════════
+function renderTeams(){
+  const row = document.getElementById('teams-row');
+  const noMsg = document.getElementById('no-teams-msg');
+  if(teams.length === 0){
+    row.innerHTML = '';
+    row.appendChild(noMsg);
+    noMsg.style.display = 'block';
+    return;
+  }
+  noMsg.style.display = 'none';
+  row.innerHTML = '';
+  teams.forEach((t, i) => {
+    const card = document.createElement('div');
+    card.className = 'team-card' + (activeTeamIdx === i ? ' active-team' : '');
+    card.onclick = ()=>{ activeTeamIdx = activeTeamIdx===i ? null : i; renderTeams(); };
+    card.innerHTML = `
+      <button class="t-del" onclick="event.stopPropagation();deleteTeam(${i})">✕</button>
+      <div class="t-name">${t.name}</div>
+      <div class="t-score">${t.score}</div>
+      <div class="t-btns">
+        <button class="t-btn t-minus" onclick="event.stopPropagation();changeScore(${i},-1)">−</button>
+        <button class="t-btn t-plus"  onclick="event.stopPropagation();changeScore(${i},+1)">＋</button>
+      </div>`;
+    row.appendChild(card);
+  });
+}
+function openAddTeam(){
+  document.getElementById('team-name-input').value = '';
+  document.getElementById('team-modal').classList.add('show');
+  setTimeout(()=>document.getElementById('team-name-input').focus(), 80);
+}
+function closeAddTeam(){ document.getElementById('team-modal').classList.remove('show'); }
+function confirmAddTeam(){
+  const name = document.getElementById('team-name-input').value.trim();
+  if(!name) return;
+  teams.push({name, score:0});
+  closeAddTeam();
+  renderTeams();
+}
+function deleteTeam(i){
+  if(!confirm(`"${teams[i].name}" 팀을 삭제할까요?`)) return;
+  teams.splice(i,1);
+  if(activeTeamIdx === i) activeTeamIdx = null;
+  else if(activeTeamIdx > i) activeTeamIdx--;
+  renderTeams();
+}
+function changeScore(i, delta){
+  teams[i].score = Math.max(0, teams[i].score + delta);
+  renderTeams();
+}
+
+// ════════════════════════════════
+//  타이머
+// ════════════════════════════════
+function selectPreset(sec, btn){
+  document.querySelectorAll('.preset-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  timerTotal = sec;
+  timerLeft  = sec;
+  stopTimer();
+  updateTimerDisplay();
+}
+function startTimer(){
+  if(timerRunning) return;
+  timerRunning = true;
+  document.getElementById('timer-start-btn').style.display = 'none';
+  document.getElementById('timer-stop-btn').style.display  = '';
+  timerInterval = setInterval(()=>{
+    timerLeft--;
+    updateTimerDisplay();
+    if(timerLeft <= 0){ stopTimer(); showTimerEnd(); }
+  },1000);
+}
+function stopTimer(){
+  timerRunning = false;
+  clearInterval(timerInterval);
+  document.getElementById('timer-start-btn').style.display = '';
+  document.getElementById('timer-stop-btn').style.display  = 'none';
+}
+function resetTimer(){
+  stopTimer();
+  timerLeft = timerTotal;
+  updateTimerDisplay();
+}
+function updateTimerDisplay(){
+  const m = Math.floor(timerLeft/60).toString().padStart(2,'0');
+  const s = (timerLeft%60).toString().padStart(2,'0');
+  const el = document.getElementById('timer-display');
+  el.textContent = `${m}:${s}`;
+  const pct = timerTotal > 0 ? (timerLeft/timerTotal)*100 : 0;
+  const bar = document.getElementById('timer-progress');
+  bar.style.width = pct + '%';
+  bar.style.background = pct>40 ? '#1F3864' : pct>20 ? '#E65100' : '#C62828';
+  el.className = 'timer-display' + (pct<=20 && timerLeft>0 ? (pct<=10?' danger':' warn') : '');
+}
+function showTimerEnd(){ document.getElementById('timer-end').classList.add('show'); }
+function closeTimerEnd(){ document.getElementById('timer-end').classList.remove('show'); }
+
+// ════════════════════════════════
+//  편집 모달
+// ════════════════════════════════
+let editMissions = []; // 편집 중 사본
+let editCounter  = 1000; // 임시 num 부여용
+
+function openEditModal(){
+  editMissions = missions.map(m=>({...m}));
+  document.getElementById('edit-title').value = title;
+  document.getElementById('edit-desc').value  = desc;
+  renderEditList();
+  document.getElementById('edit-modal').classList.add('show');
+}
+function closeEditModal(){ document.getElementById('edit-modal').classList.remove('show'); }
+function handleEditBgClick(e){ if(e.target.id==='edit-modal') closeEditModal(); }
+
+function renderEditList(){
+  const list = document.getElementById('edit-mission-list');
+  list.innerHTML = '';
+  editMissions.forEach((m, idx) => {
+    const item = document.createElement('div');
+    item.className = 'mission-item';
+    item.id = 'edit-item-'+m.num;
+    item.innerHTML = `
+      <div class="mission-item-head" style="background:${m.bg};color:${m.color}">
+        <span style="font-weight:900;font-size:14px">${idx+1}번</span>
+        <input type="text" id="ev-${m.num}" value="${escHtml(m.value)}"
+          style="flex:1;border:1px solid ${m.color}44;border-radius:6px;padding:4px 8px;font-size:13px;font-weight:700;color:${m.color};background:rgba(255,255,255,.75);font-family:inherit;outline:none"
+          placeholder="덕목명">
+        <button class="mission-del-btn" onclick="deleteMissionInEdit(${m.num})" title="삭제">🗑</button>
+      </div>
+      <div class="mission-item-body">
+        <div class="sublabel">미션 내용</div>
+        <textarea id="em-${m.num}" placeholder="미션 내용을 입력하세요">${escHtml(m.mission)}</textarea>
+        <div class="color-row">
+          <label>글자색</label>
+          <input type="color" id="ec-${m.num}" value="${m.color}" title="글자 색상">
+          <label>배경색</label>
+          <input type="color" id="eb-${m.num}" value="${m.bg}" title="배경 색상">
+          <span style="font-size:11px;color:#999;margin-left:4px">태그 색상 편집</span>
+        </div>
+      </div>`;
+    list.appendChild(item);
+  });
+}
+
+function escHtml(str){ return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function deleteMissionInEdit(num){
+  if(editMissions.length <= 1){ alert('최소 1개의 미션이 필요해요!'); return; }
+  editMissions = editMissions.filter(m=>m.num!==num);
+  renderEditList();
+}
+
+function addMissionInEdit(){
+  editCounter++;
+  const newNum = editCounter;
+  editMissions.push({
+    num: newNum,
+    value: '새 미션',
+    color: '#1F3864',
+    bg: '#E3F2FD',
+    mission: '미션 내용을 입력하세요.'
+  });
+  renderEditList();
+  // 스크롤 하단 이동
+  setTimeout(()=>{
+    const last = document.getElementById('edit-item-'+newNum);
+    if(last) last.scrollIntoView({behavior:'smooth',block:'center'});
+  },80);
+}
+
+function saveEdit(){
+  title = document.getElementById('edit-title').value.trim() || title;
+  desc  = document.getElementById('edit-desc').value.trim() || desc;
+
+  // 편집 사본에서 값 읽기
+  const saved = [];
+  editMissions.forEach((m, idx) => {
+    const v  = document.getElementById('ev-'+m.num)?.value.trim() || m.value;
+    const ms = document.getElementById('em-'+m.num)?.value.trim() || m.mission;
+    const c  = document.getElementById('ec-'+m.num)?.value || m.color;
+    const bg = document.getElementById('eb-'+m.num)?.value || m.bg;
+    saved.push({ num: idx+1, value:v, mission:ms, color:c, bg:bg });
+  });
+
+  missions = saved;
+  // 완료 목록 정리 (삭제된 번호 제거)
+  const validNums = new Set(missions.map(m=>m.num));
+  [...done].forEach(n=>{ if(!validNums.has(n)) done.delete(n); });
+
+  document.getElementById('main-title').textContent = title;
+  document.getElementById('main-desc').textContent  = desc;
+  renderGrid();
+  updateScore();
+  closeEditModal();
+  alert('저장 완료! ✅\n💾 편집본 다운로드 버튼으로 파일을 저장하세요.');
+}
+
+// ════════════════════════════════
+//  편집본 다운로드
+// ════════════════════════════════
+function downloadHTML(){
+  const missionsJSON = JSON.stringify(missions);
+  const teamsJSON    = JSON.stringify(teams);
+  const html = `<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${title}</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR','맑은 고딕',sans-serif;background:#f0f2f8;min-height:100vh;padding:16px}
+.wrap{max-width:760px;margin:0 auto}
+.top{background:linear-gradient(135deg,#1F3864 0%,#2d5299 100%);border-radius:20px;padding:20px 22px;margin-bottom:14px;position:relative;box-shadow:0 6px 24px rgba(31,56,100,.3)}
+.top h1{color:#F4B942;font-size:22px;font-weight:900;margin-bottom:4px}
+.top p{color:#DAEEF3;font-size:13px}
+.top-btns{position:absolute;top:14px;right:14px;display:flex;gap:8px}
+.top-btn{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.28);color:#fff;padding:6px 11px;border-radius:10px;font-size:11px;cursor:pointer;font-family:inherit}
+.top-btn:hover{background:rgba(255,255,255,.25)}
+.top-btn.yellow{background:#F4B942;color:#1F3864;border-color:#F4B942;font-weight:700}
+.random-banner{background:#fff;border-radius:14px;padding:13px 18px;margin-bottom:14px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 8px rgba(0,0,0,.07);border:2px solid #e8eaf0}
+.random-banner .rb-result{font-size:15px;font-weight:700;color:#1F3864;flex:2;text-align:center}
+.random-btn{padding:10px 18px;background:#1F3864;border:none;border-radius:10px;color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.team-section{background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.team-section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.team-section-head h3{font-size:14px;font-weight:700;color:#1F3864}
+.team-add-btn{padding:5px 12px;background:#1F3864;border:none;border-radius:8px;color:#fff;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit}
+.teams-row{display:flex;gap:10px;flex-wrap:wrap}
+.team-card{background:#f8f9fa;border:2px solid #dee2e6;border-radius:12px;padding:10px 14px;min-width:100px;text-align:center;position:relative;cursor:pointer;flex:1}
+.team-card.active-team{border-color:#F4B942;background:#fffbf0}
+.team-card .t-name{font-size:12px;color:#666;margin-bottom:4px;font-weight:600}
+.team-card .t-score{font-size:26px;font-weight:900;color:#1F3864}
+.team-card .t-btns{display:flex;gap:4px;margin-top:8px;justify-content:center}
+.team-card .t-btn{width:26px;height:26px;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:700;font-family:inherit}
+.team-card .t-plus{background:#E8F5E9;color:#2E7D32}
+.team-card .t-minus{background:#FFEBEE;color:#C62828}
+.team-card .t-del{position:absolute;top:4px;right:4px;width:18px;height:18px;background:#f0f0f0;border:none;border-radius:50%;cursor:pointer;font-size:10px;color:#999}
+.no-teams{color:#aaa;font-size:13px;text-align:center;padding:8px 0}
+.score-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.score-box{background:#fff;border-radius:12px;padding:12px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.07)}
+.score-box .label{font-size:12px;color:#888;margin-bottom:4px}
+.score-box .val{font-size:26px;font-weight:900;color:#1F3864}
+.timer-bar{background:#fff;border-radius:14px;padding:14px 18px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.07);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.timer-display{font-size:32px;font-weight:900;color:#1F3864;font-variant-numeric:tabular-nums;min-width:90px;text-align:center;letter-spacing:1px}
+.timer-display.warn{color:#E65100;animation:timerWarn 1s infinite}
+.timer-display.danger{color:#C62828;animation:timerDanger .5s infinite}
+@keyframes timerWarn{0%,100%{opacity:1}50%{opacity:.6}}
+@keyframes timerDanger{0%,100%{opacity:1}50%{opacity:.3}}
+.timer-preset-btns{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.preset-btn{padding:5px 12px;border:2px solid #dee2e6;border-radius:8px;background:#fff;cursor:pointer;font-size:12px;font-weight:700;color:#555;font-family:inherit}
+.preset-btn.sel{border-color:#1F3864;background:#1F3864;color:#fff}
+.timer-action-btns{display:flex;gap:6px}
+.t-action{padding:8px 14px;border:none;border-radius:10px;cursor:pointer;font-size:13px;font-weight:700;font-family:inherit}
+.t-start{background:#2E7D32;color:#fff}
+.t-stop{background:#C62828;color:#fff}
+.t-reset{background:#f0f0f0;color:#555}
+.timer-progress-wrap{flex:1;background:#f0f2f8;border-radius:99px;height:8px;overflow:hidden;min-width:80px}
+.timer-progress-bar{height:100%;background:#1F3864;border-radius:99px;transition:width .5s linear,background .3s}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}
+.btn{border:2px solid #dee2e6;border-radius:12px;padding:12px 4px;text-align:center;cursor:pointer;background:#fff;transition:all .15s;box-shadow:0 2px 4px rgba(0,0,0,.06)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(0,0,0,.12)}
+.btn .n{font-size:22px;font-weight:700;color:#1F3864;display:block}
+.btn .v{font-size:10px;color:#666;display:block;margin-top:3px}
+.btn.done{background:#E8F5E9;border-color:#2E7D32}
+.btn.done .n{color:#2E7D32}
+.btn.done .v{color:#388E3C;font-weight:600}
+.bottom-btns{display:flex;gap:10px;margin-bottom:16px}
+.reset-btn{flex:1;padding:12px;background:#fff;border:2px solid #dee2e6;border-radius:12px;font-size:13px;color:#666;cursor:pointer;font-family:inherit}
+.download-btn{display:none}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;align-items:center;justify-content:center;padding:16px}
+.modal-bg.show{display:flex}
+.modal{background:#fff;border-radius:20px;width:100%;max-width:460px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.2)}
+.modal-head{padding:20px 22px 16px}
+.modal-num{font-size:12px;color:#999;margin-bottom:6px;font-weight:600}
+.modal-value{font-size:22px;font-weight:700;color:#1F3864;margin-bottom:6px}
+.modal-body{padding:0 22px 22px}
+.mission-box{background:#f8f9fa;border-radius:12px;padding:16px;font-size:15px;color:#333;line-height:1.8;margin-bottom:16px;border-left:4px solid #1F3864}
+.mission-tag{display:inline-block;font-size:12px;padding:4px 12px;border-radius:20px;margin-bottom:12px;font-weight:700}
+.btn-row{display:flex;gap:10px}
+.btn-close{flex:1;padding:12px;border:2px solid #dee2e6;border-radius:10px;background:#fff;cursor:pointer;font-size:14px;color:#666;font-family:inherit;font-weight:600}
+.btn-complete{flex:2;padding:12px;border:none;border-radius:10px;background:#1F3864;color:#fff;cursor:pointer;font-size:15px;font-weight:700;font-family:inherit}
+.btn-uncomplete{flex:2;padding:12px;border:none;border-radius:10px;background:#C62828;color:#fff;cursor:pointer;font-size:15px;font-weight:700;font-family:inherit}
+.done-banner{background:#E8F5E9;border-radius:8px;padding:8px 12px;font-size:13px;color:#2E7D32;font-weight:700;text-align:center;margin-bottom:14px}
+.mini-modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:300;align-items:center;justify-content:center;padding:16px}
+.mini-modal-bg.show{display:flex}
+.mini-modal{background:#fff;border-radius:16px;padding:24px;width:100%;max-width:320px;box-shadow:0 10px 40px rgba(0,0,0,.2)}
+.mini-modal h3{font-size:16px;font-weight:700;color:#1F3864;margin-bottom:14px}
+.mini-modal input{width:100%;border:1.5px solid #dee2e6;border-radius:10px;padding:10px 12px;font-size:14px;font-family:inherit;outline:none;margin-bottom:14px}
+.mini-modal .mm-btns{display:flex;gap:8px}
+.mini-modal .mm-ok{flex:1;padding:11px;background:#1F3864;border:none;border-radius:10px;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.mini-modal .mm-cancel{flex:1;padding:11px;background:#f0f0f0;border:none;border-radius:10px;color:#666;font-size:14px;cursor:pointer;font-family:inherit}
+.timer-end-overlay{display:none;position:fixed;inset:0;background:rgba(198,40,40,.88);z-index:500;align-items:center;justify-content:center;flex-direction:column;gap:16px}
+.timer-end-overlay.show{display:flex}
+.timer-end-overlay .end-emoji{font-size:80px}
+.timer-end-overlay .end-text{font-size:28px;font-weight:900;color:#fff}
+.timer-end-overlay .end-close{padding:12px 28px;background:#fff;border:none;border-radius:12px;color:#C62828;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+@media(max-width:480px){.grid{grid-template-columns:repeat(4,1fr)}.btn .n{font-size:18px}.top h1{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>${title}</h1>
+    <p>${desc}</p>
+    <div class="top-btns">
+      <button class="top-btn" onclick="randomPick()">🎲 랜덤</button>
+    </div>
+  </div>
+  <div class="random-banner">
+    <span style="font-size:13px;color:#888;flex:1">🎲 랜덤 블록 뽑기</span>
+    <span class="rb-result" id="random-result">버튼을 눌러 블록을 뽑으세요!</span>
+    <button class="random-btn" onclick="randomPick()">🎲 뽑기!</button>
+  </div>
+  <div class="team-section">
+    <div class="team-section-head"><h3>🏆 팀 점수판</h3><button class="team-add-btn" onclick="openAddTeam()">+ 팀 추가</button></div>
+    <div class="teams-row" id="teams-row"><div class="no-teams" id="no-teams-msg">팀을 추가하면 점수를 관리할 수 있어요!</div></div>
+  </div>
+  <div class="score-row">
+    <div class="score-box"><div class="label">전체 미션</div><div class="val" id="total-cnt">${missions.length}</div></div>
+    <div class="score-box"><div class="label">✅ 완료</div><div class="val" id="cnt-done">0</div></div>
+    <div class="score-box"><div class="label">🎮 남은 미션</div><div class="val" id="cnt-left">${missions.length}</div></div>
+  </div>
+  <div class="timer-bar">
+    <div class="timer-display" id="timer-display">01:00</div>
+    <div style="flex:1">
+      <div class="timer-preset-btns">
+        <button class="preset-btn sel" onclick="selectPreset(60,this)">1분</button>
+        <button class="preset-btn" onclick="selectPreset(90,this)">1분30초</button>
+        <button class="preset-btn" onclick="selectPreset(120,this)">2분</button>
+        <button class="preset-btn" onclick="selectPreset(180,this)">3분</button>
+        <button class="preset-btn" onclick="selectPreset(300,this)">5분</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div class="timer-progress-wrap"><div class="timer-progress-bar" id="timer-progress" style="width:100%"></div></div>
+        <div class="timer-action-btns">
+          <button class="t-action t-start" id="timer-start-btn" onclick="startTimer()">▶ 시작</button>
+          <button class="t-action t-stop" id="timer-stop-btn" onclick="stopTimer()" style="display:none">⏸ 정지</button>
+          <button class="t-action t-reset" onclick="resetTimer()">↺</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="bottom-btns">
+    <button class="reset-btn" onclick="resetAll()">🔄 전체 초기화</button>
+  </div>
+</div>
+<div class="modal-bg" id="modal" onclick="if(event.target.id==='modal')closeModal()">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-num" id="m-num"></div><div class="modal-value" id="m-value"></div></div>
+    <div class="modal-body">
+      <div id="m-done-banner"></div>
+      <div class="mission-box"><div class="mission-tag" id="m-tag"></div><div id="m-mission"></div></div>
+      <div class="btn-row">
+        <button class="btn-close" onclick="closeModal()">닫기</button>
+        <button id="btn-action" onclick="toggleDone()"></button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="mini-modal-bg" id="team-modal" onclick="if(event.target.id==='team-modal')closeAddTeam()">
+  <div class="mini-modal">
+    <h3>🏆 팀 이름 입력</h3>
+    <input type="text" id="team-name-input" placeholder="예) 1모둠, 파란팀 …" maxlength="12" onkeydown="if(event.key==='Enter')confirmAddTeam()">
+    <div class="mm-btns"><button class="mm-cancel" onclick="closeAddTeam()">취소</button><button class="mm-ok" onclick="confirmAddTeam()">추가</button></div>
+  </div>
+</div>
+<div class="timer-end-overlay" id="timer-end" onclick="closeTimerEnd()">
+  <div class="end-emoji">⏰</div>
+  <div class="end-text">시간 종료!</div>
+  <button class="end-close" onclick="closeTimerEnd()">확인</button>
+</div>
+<script>
+const missions=${missionsJSON};
+let teams=${teamsJSON};
+let activeTeamIdx=null;
+const done=new Set();let current=null;
+let timerTotal=60,timerLeft=60,timerRunning=false,timerInterval=null;
+function renderGrid(){const g=document.getElementById('grid');g.innerHTML='';missions.forEach(m=>{const b=document.createElement('button');b.className='btn'+(done.has(m.num)?' done':'');b.id='grid-btn-'+m.num;b.innerHTML='<span class="n">'+m.num+'</span><span class="v">'+(done.has(m.num)?'✅ ':'')+m.value+'</span>';b.onclick=()=>openModal(m.num);g.appendChild(b);});document.getElementById('total-cnt').textContent=missions.length;}
+function updateScore(){document.getElementById('cnt-done').textContent=done.size;document.getElementById('cnt-left').textContent=missions.length-done.size;}
+function openModal(num){current=num;const m=missions.find(x=>x.num===num);const isDone=done.has(num);document.getElementById('m-num').textContent='🎲 '+num+'번 블록';document.getElementById('m-value').textContent=m.value;document.getElementById('m-tag').textContent='# '+m.value;document.getElementById('m-tag').style.background=m.bg;document.getElementById('m-tag').style.color=m.color;document.getElementById('m-mission').textContent=m.mission;document.getElementById('m-done-banner').innerHTML=isDone?'<div class="done-banner">✅ 미션 완료!</div>':'';const ab=document.getElementById('btn-action');ab.textContent=isDone?'↩ 완료 취소':'✅ 미션 완료!';ab.className=isDone?'btn-uncomplete':'btn-complete';document.getElementById('modal').classList.add('show');}
+function closeModal(){document.getElementById('modal').classList.remove('show');current=null;}
+function toggleDone(){if(done.has(current))done.delete(current);else done.add(current);updateScore();renderGrid();openModal(current);}
+function randomPick(){const r=missions.filter(m=>!done.has(m.num));if(!r.length){document.getElementById('random-result').textContent='🎉 모든 미션 완료!';return;}let c=0;const iv=setInterval(()=>{const x=r[Math.floor(Math.random()*r.length)];document.getElementById('random-result').textContent='🎲 '+x.num+'번 — '+x.value;c++;if(c>=10){clearInterval(iv);const p=r[Math.floor(Math.random()*r.length)];document.getElementById('random-result').textContent='🎯 '+p.num+'번 — '+p.value+' 뽑혔어요!';setTimeout(()=>openModal(p.num),300);}},60);}
+function renderTeams(){const row=document.getElementById('teams-row');const nm=document.getElementById('no-teams-msg');if(!teams.length){row.innerHTML='';row.appendChild(nm);nm.style.display='block';return;}nm.style.display='none';row.innerHTML='';teams.forEach((t,i)=>{const c=document.createElement('div');c.className='team-card'+(activeTeamIdx===i?' active-team':'');c.onclick=()=>{activeTeamIdx=activeTeamIdx===i?null:i;renderTeams();};c.innerHTML='<button class="t-del" onclick="event.stopPropagation();deleteTeam('+i+')">✕</button><div class="t-name">'+t.name+'</div><div class="t-score">'+t.score+'</div><div class="t-btns"><button class="t-btn t-minus" onclick="event.stopPropagation();changeScore('+i+',-1)">−</button><button class="t-btn t-plus" onclick="event.stopPropagation();changeScore('+i+',+1)">＋</button></div>';row.appendChild(c);});}
+function openAddTeam(){document.getElementById('team-name-input').value='';document.getElementById('team-modal').classList.add('show');setTimeout(()=>document.getElementById('team-name-input').focus(),80);}
+function closeAddTeam(){document.getElementById('team-modal').classList.remove('show');}
+function confirmAddTeam(){const n=document.getElementById('team-name-input').value.trim();if(!n)return;teams.push({name:n,score:0});closeAddTeam();renderTeams();}
+function deleteTeam(i){if(!confirm('"'+teams[i].name+'" 팀을 삭제할까요?'))return;teams.splice(i,1);if(activeTeamIdx===i)activeTeamIdx=null;else if(activeTeamIdx>i)activeTeamIdx--;renderTeams();}
+function changeScore(i,d){teams[i].score=Math.max(0,teams[i].score+d);renderTeams();}
+function selectPreset(sec,btn){document.querySelectorAll('.preset-btn').forEach(b=>b.classList.remove('sel'));btn.classList.add('sel');timerTotal=sec;timerLeft=sec;stopTimer();updateTimerDisplay();}
+function startTimer(){if(timerRunning)return;timerRunning=true;document.getElementById('timer-start-btn').style.display='none';document.getElementById('timer-stop-btn').style.display='';timerInterval=setInterval(()=>{timerLeft--;updateTimerDisplay();if(timerLeft<=0){stopTimer();document.getElementById('timer-end').classList.add('show');}},1000);}
+function stopTimer(){timerRunning=false;clearInterval(timerInterval);document.getElementById('timer-start-btn').style.display='';document.getElementById('timer-stop-btn').style.display='none';}
+function resetTimer(){stopTimer();timerLeft=timerTotal;updateTimerDisplay();}
+function updateTimerDisplay(){const m=Math.floor(timerLeft/60).toString().padStart(2,'0');const s=(timerLeft%60).toString().padStart(2,'0');const el=document.getElementById('timer-display');el.textContent=m+':'+s;const pct=timerTotal>0?(timerLeft/timerTotal)*100:0;const bar=document.getElementById('timer-progress');bar.style.width=pct+'%';bar.style.background=pct>40?'#1F3864':pct>20?'#E65100':'#C62828';el.className='timer-display'+(pct<=20&&timerLeft>0?(pct<=10?' danger':' warn'):'');}
+function closeTimerEnd(){document.getElementById('timer-end').classList.remove('show');}
+function resetAll(){if(confirm('전체 초기화할까요?')){done.clear();updateScore();renderGrid();closeModal();}}
+renderGrid();updateScore();renderTeams();
+<\/script>
+</body>
+</html>`;
+  const blob = new Blob([html], {type:'text/html;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '젠가_미션보드_편집본.html';
+  a.click();
+}
+
+// ════════════════════════════════
+//  전체 초기화
+// ════════════════════════════════
+function resetAll(){
+  if(confirm('전체 초기화할까요? (미션 완료 기록이 모두 사라져요)')){
+    done.clear();
+    updateScore();
+    renderGrid();
+    closeModal();
+  }
+}
+
+// ════════════════════════════════
+//  초기 실행
+// ════════════════════════════════
+renderGrid();
+updateScore();
+renderTeams();
+updateTimerDisplay();
+</script>
+</body>
+</html>
